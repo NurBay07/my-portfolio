@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <title>Тіркелу — Алтын дүкен</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg1:#0f1724; --bg2:#071229; --card:#ffffff; --muted:#98a0aa;
+      --accent:#C9A227; /* алтынға ұқсас акцент */
+      --accent-2:#8C6A00;
+      --danger:#e85a5a; --radius:14px; --transition:200ms ease; --maxw:520px;
+    }
+    *{box-sizing:border-box}
+    body{
+      min-height:100vh; margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background: radial-gradient(1200px 600px at 20% 10%, rgba(201,162,39,0.10), transparent),
+                  linear-gradient(160deg,var(--bg1),var(--bg2));
+      display:flex; align-items:center; justify-content:center; padding:32px; color:#0b1220;
+    }
+    .wrap{ width:100%; max-width:calc(var(--maxw) + 320px); display:grid; grid-template-columns: 1fr 420px; gap:28px; align-items:center;}
+    .hero{
+      color:#fff; padding:28px; border-radius:var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03));
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      border: 1px solid rgba(255,255,255,0.04); backdrop-filter: blur(6px);
+    }
+    .hero h1{ margin:0 0 8px; font-size:24px; letter-spacing:-0.2px }
+    .hero p{ margin:0 0 16px; color:rgba(255,255,255,0.85); line-height:1.45 }
+    .pill{
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      padding:8px 12px; border-radius:999px; color:#13110B; font-weight:700; font-size:13px;
+      box-shadow:0 6px 18px rgba(201,162,39,0.2)
+    }
+    .features{ display:flex; gap:12px; flex-wrap:wrap; margin-top:16px }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.96));
+      padding:24px; border-radius:18px; box-shadow: 0 12px 30px rgba(2,6,23,0.2);
+      width:100%; max-width:520px;
+    }
+    .card h2{ margin:0 0 4px; font-size:20px; color:#0b1220 }
+    .card p.lead{ margin:0 0 18px; color:var(--muted); font-size:14px }
+
+    form .grid{ display:grid; grid-template-columns: 1fr 1fr; gap:12px }
+    .field{ margin-bottom:12px }
+    label{ display:block; font-size:13px; color:#334155; margin-bottom:6px }
+    input[type="text"],input[type="email"],input[type="password"],input[type="tel"]{
+      width:100%; padding:12px 14px; border-radius:10px; border:1px solid rgba(15,23,36,0.08);
+      background:#fff; font-size:14px; transition:box-shadow var(--transition), border-color var(--transition); outline:none;
+    }
+    input:focus{ box-shadow:0 6px 20px rgba(201,162,39,0.10); border-color: rgba(201,162,39,0.38); }
+    .full{ grid-column:1 / -1 }
+    .muted-sm{ font-size:12px; color:var(--muted); margin-top:6px }
+    .error{ color:var(--danger); font-size:12px; margin-top:6px; display:none }
+    .actions{ display:flex; gap:10px; margin-top:8px; align-items:center }
+    button.primary{
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+      border:0; color:#2b2100; padding:12px 16px; border-radius:10px; font-weight:800;
+      cursor:pointer; box-shadow:0 8px 30px rgba(201,162,39,0.20); transition: transform var(--transition), box-shadow var(--transition); flex:1;
+    }
+    button.primary:hover{ transform: translateY(-2px) }
+    button.ghost{ background:transparent; border:1px solid rgba(15,23,36,0.06); padding:10px 12px; border-radius:10px; cursor:pointer; color:#0b1220 }
+    ul#users{ margin:10px 0 0; padding-left:18px; color:#334155; max-height:140px; overflow:auto }
+    .success{ display:none; margin-top:12px; background:linear-gradient(90deg, rgba(201,162,39,0.15), rgba(7,118,184,0.06)); border-radius:10px; padding:12px; color:#2b2100; font-weight:700 }
+    @media (max-width:980px){ .wrap{ grid-template-columns:1fr } .card{ order:2; margin-top:12px } .hero{ order:1 } }
+    .pwd-row{ position:relative } .toggle-pwd{ position:absolute; right:10px; top:36px; cursor:pointer; font-size:13px; color:#64748b; user-select:none }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Алтын дүкен — Тіркелу</h1>
+      <p>Зергерлік бұйымдар мен инвестициялық алтын: сапа сертификаттары, салмақ/проба бойынша сүзгілер, қолжетімді төлемдер. Жеке кабинет ашып, бонус картамен жинақтаңыз.</p>
+      <div class="features">
+        <div class="pill">Қазақша интерфейс</div>
+        <div class="pill">Бонус картасы</div>
+        <div class="pill">Жылдам жеткізу</div>
+      </div>
+    </div>
+
+    <div class="card" role="region" aria-label="Тіркелу формасы">
+      <h2>Жаңа пайдаланушы тіркеу</h2>
+      <p class="lead">Барлық өрістер міндетті. Деректер қауіпсіз сақталуы тиіс (сервер жағын қосқанда — hash).</p>
+
+      <form id="registerForm" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="surname">Тегі</label>
+            <input id="surname" name="surname" type="text" placeholder="Мысалы: Иргебаева" required />
+            <div class="error" id="err-surname">Тегі кемінде 2 әріп болуы тиіс</div>
+          </div>
+          <div class="field">
+            <label for="login">Логин</label>
+            <input id="login" name="login" type="text" placeholder="login_123" required />
+            <div class="muted-sm">Тек әріп/сан/нүкте/сызықша/астын сызу</div>
+            <div class="error" id="err-login">Қате логин — тек рұқсат етілген таңбалар</div>
+          </div>
+          <div class="field full">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="email@gmail.com" required />
+            <div class="error" id="err-email">Дұрыс email енгізіңіз</div>
+          </div>
+          <div class="field">
+            <label for="card">Номер накопительной карты</label>
+            <input id="card" name="card" type="text" maxlength="19" placeholder="1234 5678 9012 3456" inputmode="numeric" required />
+            <div class="muted-sm">16 сан. Клиентіңіздің бонус картасы.</div>
+            <div class="error" id="err-card">Карта нөмірі 16 сан болуы тиіс</div>
+          </div>
+          <div class="field">
+            <label for="phone">Номер телефона</label>
+            <input id="phone" name="phone" type="tel" placeholder="+7 (707) 123-45-67" inputmode="tel" required />
+            <div class="error" id="err-phone">Телефон +7 форматында енгізіңіз</div>
+          </div>
+          <div class="field">
+            <label for="password">Құпиясөз</label>
+            <div class="pwd-row">
+              <input id="password" name="password" type="password" placeholder="Кемі 8 таңба, әріп және сан" required />
+              <span class="toggle-pwd" id="togglePwd">көрсету</span>
+            </div>
+            <div class="error" id="err-pass">Құпиясөз талаптарға сай емес</div>
+          </div>
+          <div class="field">
+            <label for="confirm">Подтверждение пароля</label>
+            <input id="confirm" name="confirm" type="password" placeholder="Қайта енгізіңіз" required />
+            <div class="error" id="err-confirm">Құпиясөздер сәйкес келмейді</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" type="submit">Тіркелу</button>
+          <button type="button" class="ghost" id="demoFill">Демо</button>
+        </div>
+
+        <div class="success" id="successBox" role="status" aria-live="polite"></div>
+      </form>
+
+      <h3 style="margin-top:14px">Бүгін тіркелгендер (жергілікті)</h3>
+      <ul id="users" aria-live="polite"></ul>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('registerForm');
+    const surname = document.getElementById('surname');
+    const login = document.getElementById('login');
+    const email = document.getElementById('email');
+    const card = document.getElementById('card');
+    const phone = document.getElementById('phone');
+    const password = document.getElementById('password');
+    const confirm = document.getElementById('confirm');
+    const errSurname = document.getElementById('err-surname');
+    const errLogin = document.getElementById('err-login');
+    const errEmail = document.getElementById('err-email');
+    const errCard = document.getElementById('err-card');
+    const errPhone = document.getElementById('err-phone');
+    const errPass = document.getElementById('err-pass');
+    const errConfirm = document.getElementById('err-confirm');
+    const togglePwd = document.getElementById('togglePwd');
+    const usersList = document.getElementById('users');
+    const successBox = document.getElementById('successBox');
+    const demoFill = document.getElementById('demoFill');
+
+    const registered = [];
+
+    // Маска карта 4-4-4-4
+    function formatCard(v){ return v.replace(/\D/g,'').slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 ').trim(); }
+    card.addEventListener('input', ()=>{ card.value = formatCard(card.value); });
+
+    // Маска телефон +7 (###) ###-##-##
+    function formatPhone(v){
+      const d = v.replace(/\D/g,'').replace(/^8/,'7').slice(0,11);
+      if(!d) return '';
+      if(!d.startsWith('7')) return '+'+d;
+      const x = d.slice(1);
+      let r = '+7';
+      if(x.length>0) r += ' ('+x.slice(0,3) + (x.length>3?') ':'');
+      if(x.length>3) r += x.slice(3,6);
+      if(x.length>6) r += '-' + x.slice(6,8);
+      if(x.length>8) r += '-' + x.slice(8,10);
+      return r;
+    }
+    phone.addEventListener('input', ()=>{ phone.value = formatPhone(phone.value); });
+
+    // Пароль көрсету/жасыру
+    togglePwd.addEventListener('click', ()=>{
+      const t = password.type === 'password' ? 'text' : 'password';
+      password.type = t; confirm.type = t;
+      togglePwd.textContent = t === 'password' ? 'көрсету' : 'жасыру';
+    });
+
+    // Валидация
+    const vSurname = v => v.trim().length >= 2;
+    const vLogin   = v => /^[a-z0-9_.-]{3,30}$/.test(v.trim().toLowerCase());
+    const vEmail   = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+    const vCard    = v => v.replace(/\s/g,'').length === 16;
+    const vPhone   = v => v.replace(/\D/g,'').length === 11 && v.replace(/\D/g,'').startsWith('7');
+    const vPass    = v => v.length >= 8 && /[0-9]/.test(v) && /[A-Za-zА-Яа-яЁё]/.test(v);
+
+    const hide = el => el.style.display='none';
+    const show = el => el.style.display='block';
+
+    demoFill.addEventListener('click', ()=>{
+      surname.value='Иргебаева';
+      login.value='aidana_gold';
+      email.value='aidana.gold@gmail.com';
+      card.value='1234 5678 9012 3456';
+      phone.value='+7 (707) 123-45-67';
+      password.value='Gold2025Aa';
+      confirm.value='Gold2025Aa';
+    });
+
+    [surname,login,email,card,phone,password,confirm].forEach(i=>{
+      i.addEventListener('input', ()=>{
+        ({
+          surname:errSurname, login:errLogin, email:errEmail,
+          card:errCard, phone:errPhone, password:errPass, confirm:errConfirm
+        }[i.id]||{}).style && hide(({surname:errSurname,login:errLogin,email:errEmail,card:errCard,phone:errPhone,password:errPass,confirm:errConfirm}[i.id]));
+      });
+    });
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      [errSurname,errLogin,errEmail,errCard,errPhone,errPass,errConfirm].forEach(hide);
+      successBox.style.display='none'; successBox.textContent='';
+
+      const S=surname.value.trim(), L=login.value.trim().toLowerCase(), E=email.value.trim().toLowerCase(),
+            C=card.value.trim(), P=phone.value.trim(), PW=password.value, PW2=confirm.value;
+
+      let ok=true;
+      if(!vSurname(S)){ show(errSurname); ok=false; }
+      if(!vLogin(L)){ show(errLogin); ok=false; }
+      if(!vEmail(E)){ show(errEmail); ok=false; }
+      if(!vCard(C)){ show(errCard); ok=false; }
+      if(!vPhone(P)){ show(errPhone); ok=false; }
+      if(!vPass(PW)){ show(errPass); ok=false; }
+      if(PW!==PW2){ show(errConfirm); ok=false; }
+
+      if(registered.find(x=>x.email===E)){ errEmail.textContent='Бұл email бұрын тіркелген'; show(errEmail); ok=false; }
+      if(registered.find(x=>x.login===L)){ errLogin.textContent='Бұл логин алынған'; show(errLogin); ok=false; }
+
+      if(!ok) return;
+
+      const user={surname:S, login:L, email:E, card:C.replace(/\s/g,''), phone:P, createdAt:new Date().toISOString()};
+      registered.push(user);
+
+      const li=document.createElement('li');
+      li.textContent=`${user.surname} — ${user.login} — ${user.email} — ${user.phone}`;
+      usersList.prepend(li);
+
+      successBox.textContent=`Қош келдіңіз, ${user.surname}! Логиніңіз: ${user.login}. Тіркеу сәтті өтті.`;
+      successBox.style.display='block';
+
+      form.reset(); surname.focus();
+    });
+  </script>
+</body>
+</html>

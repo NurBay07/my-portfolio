@@ -1,0 +1,21 @@
+a {
+  text-decoration: none;  /* астындағы сызықты өшіреді */
+  color: white;           /* мәтін түсін өзгертеді */
+}
+header {
+  background: black;      /* фон түсі */
+  color: white;           /* мәтін түсі */
+  padding: 10px;          /* ішкі отступ */
+}
+
+header nav ul {
+  list-style: none;
+  display: flex;          /* қатарлап қою */
+  gap: 20px;              /* ара қашықтық */
+}
+
+header nav a {
+  text-decoration: none;
+  color: white;
+  font-weight: bold;
+}

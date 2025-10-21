@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="kk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Шарт тексеру</title>
+    <style>
+      body {
+        font-family: Arial;
+        padding: 20px;
+      }
+      input,
+      button {
+        padding: 8px;
+        margin: 5px;
+      }
+      #result {
+        font-weight: bold;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <input type="text" id="name" placeholder="Aya rai">
+    <button onclick="Check()">Aya rai tek</button>
+    <p id="sal"></p>
+    <script>
+      function Check(){
+        let name = Number(document.getElementById("name").value)
+        if(name > 25){
+          document.getElementById("sal").innerText = "kun istuk"
+        }
+      } 
+    </script>
+  </body>
+</html>

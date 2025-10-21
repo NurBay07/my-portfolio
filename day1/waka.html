@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Altyn — Зергерлік дүкен</title>
+  <style>
+    /* ========== DESIGN TOKENS ========== */
+    :root{
+      --gold:#C9A227; --gold2:#8C6A00;
+      --ink:#0b1220; --muted:#667085; --line:#e5e7eb;
+      --bg:#fbfbfe; --card:#ffffff;
+      --radius:14px; --radius-lg:18px;
+      --shadow:0 10px 28px rgba(2,6,23,.16);
+      --container:1240px; --fade:220ms ease;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 700px at -10% -20%, rgba(201,162,39,.10), transparent),
+        linear-gradient(180deg,#fff,var(--bg));
+    }
+    img{max-width:100%; display:block}
+    a{color:inherit; text-decoration:none}
+    .container{max-width:var(--container); margin:0 auto; padding:0 16px}
+
+    /* ========== TOP BAR ========== */
+    .topbar{
+      background:linear-gradient(90deg,var(--gold),var(--gold2));
+      color:#2b2100; font-weight:800; font-size:13px;
+      padding:6px 16px; text-align:center
+    }
+
+    /* ========== HEADER ========== */
+    header{
+      position:sticky; top:0; z-index:1000;
+      background:#fff; box-shadow:var(--shadow);
+    }
+    .head{
+      display:grid; grid-template-columns: 190px 1fr auto; gap:16px; align-items:center;
+      padding:12px 0;
+    }
+    @media (max-width:1100px){ .head{grid-template-columns: 1fr auto} .brand{display:none} }
+
+    .brand{display:flex; align-items:center; gap:10px}
+    .logo{
+      width:42px; height:42px; border-radius:10px;
+      background:radial-gradient(90px 60px at 20% 20%, rgba(201,162,39,.35), #fff);
+      border:1px solid rgba(201,162,39,.45);
+      display:grid; place-items:center; color:#6b5400; font-weight:900
+    }
+    .name{font-size:19px; font-weight:900; letter-spacing:.4px}
+
+    /* NAV ROOT */
+    nav{position:relative}
+    .nav{display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:0; margin:0}
+    .nav>li{list-style:none; position:relative}
+    .nav>li>a, .nav>li>button{
+      display:flex; align-items:center; gap:6px;
+      padding:10px 12px; border-radius:12px;
+      font-weight:800; color:#1f2937; background:#fff; border:1px solid transparent;
+      cursor:pointer;
+    }
+    .nav>li>a:hover, .nav>li>button:hover{ background:#f3f4f6 }
+    .caret{font-size:12px; color:#6b7280}
+
+    /* MEGA MENU */
+    .mega{
+      position:absolute; left:0; top:calc(100% + 8px);
+      min-width:920px; background:#fff; border:1px solid var(--line);
+      border-radius:16px; box-shadow:var(--shadow); padding:16px;
+      display:none; opacity:0; visibility:hidden; transform:translateY(8px);
+      transition:opacity var(--fade), transform var(--fade), visibility var(--fade);
+    }
+    .nav>li:hover .mega, .nav>li:focus-within .mega{
+      display:block; opacity:1; visibility:visible; transform:translateY(0);
+    }
+    .mega-grid{display:grid; grid-template-columns: 1.2fr 1fr 1fr; gap:16px}
+    @media (max-width:1100px){ .mega{min-width:min(94vw,860px)} .mega-grid{grid-template-columns:1fr 1fr} }
+    @media (max-width:680px){ .mega{padding:12px} }
+
+    .col h4{margin:0 0 8px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:#6b5400}
+    .col a{display:block; padding:8px 10px; border-radius:10px; color:#111827; font-weight:700}
+    .col a:hover{background:#f3f4f6}
+    .note{font-size:12px; color:var(--muted); margin-top:6px}
+    .badge{display:inline-block; padding:6px 10px; border-radius:999px; background:rgba(201,162,39,.12); color:#6b5400; font-weight:900; font-size:12px; margin-left:6px}
+
+    .grid-tiles{display:grid; grid-template-columns: repeat(3,1fr); gap:8px}
+    .tile{padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; font-weight:800}
+    .tile:hover{background:#f3f4f6}
+
+    /* ACTIONS (RIGHT) */
+    .actions{display:flex; align-items:center; gap:16px}
+    .cityBtn{
+      display:flex; align-items:center; gap:8px; background:#fff;
+      border:1px solid var(--line); padding:8px 10px; border-radius:10px;
+      cursor:pointer; font-weight:800
+    }
+    .phone{font-weight:900}
+    .auth{color:#475467} .auth a{font-weight:900} .sep{margin:0 6px; color:#d0d5dd}
+
+    /* ========== MAIN ========== */
+    main{padding:18px 0 36px}
+    /* HERO SLIDER */
+    .hero{border:1px solid var(--line); border-radius:20px; overflow:hidden; background:#fff; box-shadow:var(--shadow)}
+    .slides{position:relative; height:320px}
+    .slide{position:absolute; inset:0; background:#ddd center/cover no-repeat; opacity:0; transition:opacity .5s}
+    .slide.active{opacity:1}
+    .slide.s1{background-image:url('https://images.unsplash.com/photo-1543294001-f7cd5d7fb516?q=80&w=1400&auto=format&fit=crop')}
+    .slide.s2{background-image:url('https://images.unsplash.com/photo-1603569283847-1f2192f11d42?q=80&w=1400&auto=format&fit=crop')}
+    .slide.s3{background-image:url('https://images.unsplash.com/photo-1617038260897-d8d2e0d3a59f?q=80&w=1400&auto=format&fit=crop')}
+    .slide-nav{position:absolute; bottom:10px; left:50%; transform:translateX(-50%); display:flex; gap:8px}
+    .dot{width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.7); border:1px solid #fff; cursor:pointer}
+    .dot.active{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+    .hero-copy{padding:16px; display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; background:linear-gradient(to right,#fff,#f8fafc)}
+
+    /* SECTIONS */
+    .section{margin-top:22px}
+    .section h2{margin:0 0 10px; font-size:22px}
+    .grid{display:grid; gap:14px}
+    .grid.cols-4{grid-template-columns: repeat(4, 1fr)}
+    .grid.cols-3{grid-template-columns: repeat(3, 1fr)}
+    @media (max-width:1100px){ .grid.cols-4{grid-template-columns: repeat(2,1fr)} .grid.cols-3{grid-template-columns: repeat(2,1fr)} }
+    @media (max-width:560px){ .grid.cols-4,.grid.cols-3{grid-template-columns:1fr} }
+
+    /* PRODUCT CARD */
+    .card{background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column}
+    .card .img{aspect-ratio:1/1; background:#f2f3f5 center/cover no-repeat}
+    .meta{padding:10px 12px; color:#475467; font-size:13px}
+    .title{padding:0 12px; font-weight:800}
+    .price{padding:8px 12px 12px; font-size:16px; font-weight:900}
+    .btn{display:inline-block; padding:10px 12px; border-radius:10px; border:1px solid var(--line); font-weight:900; cursor:pointer; background:#fff}
+    .btn.primary{border:0; background:linear-gradient(90deg,var(--gold),var(--gold2)); color:#2b2100; box-shadow:0 8px 24px rgba(201,162,39,.25)}
+    .btn.ghost{background:#fff}
+    .btn-buy{margin:0 12px 12px}
+
+    /* INFO STRIP */
+    .benefits{display:grid; grid-template-columns: repeat(4,1fr); gap:12px}
+    @media (max-width:1100px){ .benefits{grid-template-columns: repeat(2,1fr)} }
+    @media (max-width:560px){ .benefits{grid-template-columns: 1fr} }
+    .benefit{background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; font-weight:800; display:flex; gap:10px; align-items:flex-start}
+
+    /* WIDE BANNER */
+    .wide-banner{border:1px dashed rgba(201,162,39,.6); border-radius:16px; padding:16px; background:linear-gradient(90deg, rgba(201,162,39,.12), rgba(7,118,184,.06))}
+
+    /* BLOG */
+    .blog{background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden}
+    .blog .img{aspect-ratio:16/9; background:#eaecef center/cover no-repeat}
+    .blog .body{padding:12px}
+    .blog h4{margin:0 0 6px}
+
+    /* ========== FOOTER ========== */
+    footer{background:#0f1724; color:#cbd5e1; border-top:1px solid #0b1020}
+    .footer-grid{display:grid; grid-template-columns: repeat(4,1fr); gap:24px; padding:28px 0}
+    @media (max-width:880px){ .footer-grid{grid-template-columns: repeat(2,1fr)} }
+    @media (max-width:560px){ .footer-grid{grid-template-columns: 1fr} }
+    footer h4{color:#fff; margin:0 0 10px; font-size:16px}
+    footer a{color:#cbd5e1; display:block; padding:6px 0; font-size:14px}
+    footer a:hover{color:#fff}
+    .newsletter{background:rgba(255,255,255,.04); padding:16px; border-radius:12px; border:1px solid rgba(255,255,255,.06)}
+    .newsletter .row{display:flex; gap:8px; margin-top:8px}
+    .newsletter input{flex:1; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:#101d34; color:#e2e8f0}
+    .newsletter button{padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:#132544; color:#fff; font-weight:800; cursor:pointer}
+    .pay-logos{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .pay{background:#101d34; border:1px solid rgba(255,255,255,.12); color:#e2e8f0; border-radius:10px; padding:8px 12px; font-size:12px; font-weight:800}
+    .footbar{border-top:1px solid rgba(255,255,255,.06); padding:12px 0; font-size:13px; color:#9fb0c7; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+
+    /* ========== MODAL (CITY) ========== */
+    .modal{position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; z-index:2000}
+    .modal.active{display:flex}
+    .modal-card{width:min(94vw,880px); background:#fff; border-radius:16px; box-shadow:var(--shadow); overflow:hidden}
+    .modal-head{display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid var(--line)}
+    .modal-body{padding:16px}
+    .search-row{display:flex; gap:10px; margin-bottom:12px}
+    .search-row input{flex:1; padding:10px 12px; border-radius:10px; border:1px solid var(--line)}
+    .city-grid{max-height:360px; overflow:auto; display:grid; grid-template-columns: repeat(4,1fr); gap:8px}
+    @media (max-width:760px){ .city-grid{grid-template-columns: repeat(2,1fr)} }
+    .city-item{padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; cursor:pointer; font-weight:800}
+    .city-item:hover{background:#f3f4f6}
+    .btn-ghost{border:1px solid var(--line); background:#fff; border-radius:10px; padding:8px 10px; font-weight:800; cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="topbar">Алтын әшекейлер • Акциялар • Қазақстан бойынша жеткізу</div>
+
+  <!-- ========== HEADER ========== -->
+  <header role="banner">
+    <div class="container">
+      <div class="head">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">Au</div>
+          <div class="name">Altyn</div>
+        </div>
+
+        <nav aria-label="Навигация">
+          <ul class="nav">
+            <!-- Ювелирные украшения -->
+            <li>
+              <button aria-haspopup="true" aria-expanded="false">
+                Ювелирные украшения <span class="caret">▾</span>
+              </button>
+              <div class="mega" role="menu" aria-label="Ювелирные украшения — меню">
+                <div class="mega-grid">
+                  <div class="col">
+                    <h4>Категории</h4>
+                    <a href="#">Хиты продаж</a>
+                    <a href="#">Кольца</a>
+                    <a href="#">Серьги</a>
+                    <a href="#">Подвески</a>
+                    <a href="#">Цепи</a>
+                    <a href="#">Колье</a>
+                    <a href="#">Браслеты</a>
+                    <a href="#">Разное</a>
+                  </div>
+                  <div class="col">
+                    <h4>Коллекции</h4>
+                    <a href="#">Classic Au585</a>
+                    <a href="#">Royal Au750</a>
+                    <a href="#">Minimal Line</a>
+                    <a href="#">Everyday Shine</a>
+                    <div class="note">Проба/салмақ/өлшем сүзгілері — каталогта.</div>
+                  </div>
+                  <div class="col">
+                    <h4>Мужские кольца</h4>
+                    <div class="grid-tiles">
+                      <a class="tile" href="#">Печатки</a>
+                      <a class="tile" href="#">Гладкие</a>
+                      <a class="tile" href="#">С камнями</a>
+                      <a class="tile" href="#">Комбинированные</a>
+                      <a class="tile" href="#">Широкие</a>
+                      <a class="tile" href="#">Спорт стиль</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            <!-- Украшения с бриллиантами -->
+            <li>
+              <button aria-haspopup="true" aria-expanded="false">
+                Украшения с бриллиантами <span class="caret">▾</span>
+              </button>
+              <div class="mega" role="menu" aria-label="Украшения с бриллиантами — меню">
+                <div class="mega-grid">
+                  <div class="col">
+                    <h4>Виды</h4>
+                    <a href="#">Кольца</a>
+                    <a href="#">Серьги</a>
+                    <a href="#">Подвески</a>
+                    <a href="#">Колье/цепи</a>
+                    <a href="#">Браслеты</a>
+                  </div>
+                  <div class="col">
+                    <h4>Золото</h4>
+                    <a href="#">Au585 <span class="badge">популярно</span></a>
+                    <a href="#">Au750</a>
+                    <a href="#">Белое</a>
+                    <a href="#">Розовое</a>
+                    <a href="#">Желтое</a>
+                  </div>
+                  <div class="col">
+                    <h4>Параметры</h4>
+                    <a href="#">Карат/огранка</a>
+                    <a href="#">Цвет/чистота</a>
+                    <a href="#">Сертификаты (GIA/IGI)</a>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            <!-- Свадьба -->
+            <li>
+              <button aria-haspopup="true" aria-expanded="false">
+                Свадьба <span class="caret">▾</span>
+              </button>
+              <div class="mega" role="menu" aria-label="Свадьба — меню">
+                <div class="mega-grid">
+                  <div class="col">
+                    <h4>Категории</h4>
+                    <a href="#">Обручальные</a>
+                    <a href="#">Помолвочные</a>
+                    <a href="#">Парные коллекции</a>
+                    <a href="#">Гравировка</a>
+                  </div>
+                  <div class="col">
+                    <h4>Металл</h4>
+                    <a href="#">Au585</a>
+                    <a href="#">Au750</a>
+                    <a href="#">Платина</a>
+                    <a href="#">Комбинированные</a>
+                  </div>
+                  <div class="col">
+                    <h4>Стиль</h4>
+                    <a href="#">Классика</a>
+                    <a href="#">Минимал</a>
+                    <a href="#">С бриллиантами</a>
+                    <a href="#">Гладкие</a>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            <!-- Для детей -->
+            <li>
+              <button aria-haspopup="true" aria-expanded="false">
+                Для детей <span class="caret">▾</span>
+              </button>
+              <div class="mega" role="menu" aria-label="Для детей — меню">
+                <div class="mega-grid">
+                  <div class="col">
+                    <h4>Категории</h4>
+                    <a href="#">Серьги</a>
+                    <a href="#">Кулоны</a>
+                    <a href="#">Браслеты-обереги</a>
+                    <a href="#">Булавки</a>
+                  </div>
+                  <div class="col">
+                    <h4>Металл</h4>
+                    <a href="#">Au585</a>
+                    <a href="#">Au375</a>
+                    <a href="#">Серебро</a>
+                  </div>
+                  <div class="col">
+                    <h4>Тематика</h4>
+                    <a href="#">Сердечки</a>
+                    <a href="#">Цветочки</a>
+                    <a href="#">Животные</a>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            <!-- Для мужчин -->
+            <li>
+              <button aria-haspopup="true" aria-expanded="false">
+                Для мужчин <span class="caret">▾</span>
+              </button>
+              <div class="mega" role="menu" aria-label="Для мужчин — меню">
+                <div class="mega-grid">
+                  <div class="col">
+                    <h4>Категории</h4>
+                    <a href="#">Кольца</a>
+                    <a href="#">Печатки</a>
+                    <a href="#">Цепи</a>
+                    <a href="#">Браслеты</a>
+                    <a href="#">Кулоны</a>
+                    <a href="#">Запонки</a>
+                  </div>
+                  <div class="col">
+                    <h4>Стиль</h4>
+                    <a href="#">Классика</a>
+                    <a href="#">Минимал</a>
+                    <a href="#">С камнями</a>
+                    <a href="#">Спорт</a>
+                  </div>
+                  <div class="col">
+                    <h4>Металл</h4>
+                    <a href="#">Au585</a>
+                    <a href="#">Au750</a>
+                    <a href="#">Серебро</a>
+                    <a href="#">Сталь</a>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            <!-- Часы -->
+            <li>
+              <button aria-haspopup="true" aria-expanded="false">
+                Часы <span class="caret">▾</span>
+              </button>
+              <div class="mega" role="menu" aria-label="Часы — меню">
+                <div class="mega-grid">
+                  <div class="col">
+                    <h4>Категории</h4>
+                    <a href="#">Мужские</a>
+                    <a href="#">Женские</a>
+                    <a href="#">Унисекс</a>
+                  </div>
+                  <div class="col">
+                    <h4>Механизм</h4>
+                    <a href="#">Механика</a>
+                    <a href="#">Автомат</a>
+                    <a href="#">Кварц</a>
+                    <a href="#">Смарт-часы</a>
+                  </div>
+                  <div class="col">
+                    <h4>Ремешок</h4>
+                    <a href="#">Кожа</a>
+                    <a href="#">Сталь</a>
+                    <a href="#">Каучук</a>
+                    <a href="#">Титан</a>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            <!-- Қысқа сілтемелер -->
+            <li><a href="#">Акции</a></li>
+            <li><a href="#">Доставка и оплата</a></li>
+            <li><a href="#">Магазины</a></li>
+            <li><a href="#">Рассрочка</a></li>
+
+            <!-- Қала -->
+            <li>
+              <button class="cityBtn" id="cityBtn" type="button" title="Ваш город">
+                <span>Ваш город:</span> <strong id="cityLabel">Алматы</strong>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="actions">
+          <div class="phone">8 778 981 17 42</div>
+          <div class="auth"><a href="#">Вход</a><span class="sep">||</span><a href="#">Регистрация</a></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== BODY / MAIN ========== -->
+  <main class="container" role="main">
+    <!-- HERO SLIDER -->
+    <section class="hero" aria-label="Басты баннер">
+      <div class="slides" id="slides">
+        <div class="slide s1 active"></div>
+        <div class="slide s2"></div>
+        <div class="slide s3"></div>
+        <div class="slide-nav" id="dots">
+          <div class="dot active" data-i="0"></div>
+          <div class="dot" data-i="1"></div>
+          <div class="dot" data-i="2"></div>
+        </div>
+      </div>
+      <div class="hero-copy">
+        <div><strong>Алтын әшекейлер</strong> • Жаңа коллекциялар • Kaspi Red/бөліп төлеу</div>
+        <div style="display:flex; gap:8px">
+          <a class="btn ghost" href="#">Сақиналар</a>
+          <a class="btn ghost" href="#">Сырға</a>
+          <a class="btn ghost" href="#">Тізбек</a>
+          <a class="btn ghost" href="#">Білезік</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- КАТЕГОРИЯ БЛОКТАРЫ -->
+    <section class="section">
+      <h2>Категориялар</h2>
+      <div class="grid cols-4">
+        <a class="card" href="#">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1556228720-195a672e8a03?q=80&w=1200&auto=format&fit=crop')"></div>
+          <div class="title" style="padding:12px">Кольца</div>
+        </a>
+        <a class="card" href="#">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1562572159-4efc207f5aff?q=80&w=1200&auto=format&fit=crop')"></div>
+          <div class="title" style="padding:12px">Серьги</div>
+        </a>
+        <a class="card" href="#">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1599643478518-a784e5dc4c49?q=80&w=1200&auto=format&fit=crop')"></div>
+          <div class="title" style="padding:12px">Колье</div>
+        </a>
+        <a class="card" href="#">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1617038400993-25e03e353dd5?q=80&w=1200&auto=format&fit=crop')"></div>
+          <div class="title" style="padding:12px">Браслеты</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ХИТЫ -->
+    <section class="section">
+      <h2>Хиты продаж</h2>
+      <div class="grid cols-4">
+        <div class="card">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1556228720-195a672e8a03?q=80&w=1200&auto=format&fit=crop')"></div>
+          <div class="meta">Сақина • Au585 • 2.3 г • Фианит</div>
+          <div class="title">Классика — күнделікті</div>
+          <div class="price">89 900 ₸</div>
+          <button class="btn primary btn-buy">Себетке қосу</button>
+        </div>
+        <div class="card">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1603575448994-ee3cbbc41e2e?q=80&w=1200&auto=format&fit=crop')"></div>
+          <div class="meta">Сырға • Au750 • Бриллиант</div>
+          <div class="title">Минималистік жарқыл</div>
+          <div class="price">289 000 ₸</div>
+          <button class="btn primary btn-buy">Себетке қосу</button>
+        </div>
+        <div class="card">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1617038260897-d8d2e0d3a59f?q=80&w=1200&auto=format&fit=crop')"></div>
+          <div class="meta">Тізбек • Au585 • 7.8 г</div>
+          <div class="title">Итальян өрнегі</div>
+          <div class="price">199 500 ₸</div>
+          <button class="btn primary btn-buy">Себетке қосу</button>
+        </div>
+        <div class="card">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1617038400993-25e03e353dd5?q=80&w=1200&auto=format&fit=crop')"></div>
+          <div class="meta">Білезік • Au585 • 5.2 г</div>
+          <div class="title">Геометриялық стиль</div>
+          <div class="price">149 900 ₸</div>
+          <button class="btn primary btn-buy">Себетке қосу</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- АРТЫҚШЫЛЫҚТАР -->
+    <section class="section">
+      <h2>Неге біз?</h2>
+      <div class="benefits">
+        <div class="benefit"><span>🛡️</span><div>Сапа сертификаттары • Проба/салмақ ашық</div></div>
+        <div class="benefit"><span>🚚</span><div>Қазақстан бойынша жеткізу • Қауіпсіз қаптама</div></div>
+        <div class="benefit"><span>💳</span><div>Kaspi QR/Red, Halyk, Visa/Mastercard</div></div>
+        <div class="benefit"><span>♻️</span><div>Қайтару/ауыстыру саясаты • Қолдау 7/7</div></div>
+      </div>
+    </section>
+
+    <!-- WIDE BANNER -->
+    <section class="section wide-banner">
+      Инвестициялық алтын/монеталар — арнайы бағада. <a href="#" style="font-weight:900">Каталогқа өту →</a>
+    </section>
+
+    <!-- БЛОГ -->
+    <section class="section">
+      <h2>Пайдалы ақпарат</h2>
+      <div class="grid cols-3">
+        <article class="blog">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1543294001-f7cd5d7fb516?q=80&w=1200&auto=format&fit=crop')"></div>
+          <div class="body"><h4>Өлшемді қалай таңдаймын?</h4><p class="meta">Сақина өлшемі, білезік ұзындығы, тізбек биіктігі — бір мақалада.</p></div>
+        </article>
+        <article class="blog">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1549488344-8a54884e4897?q=80&w=1200&auto=format&fit=crop')"></div>
+          <div class="body"><h4>Алтын пробалары: 585 vs 750</h4><p class="meta">Айырмашылығы неде, күнделіктіге қайсы ыңғайлы?</p></div>
+        </article>
+        <article class="blog">
+          <div class="img" style="background-image:url('https://images.unsplash.com/photo-1603575448994-ee3cbbc41e2e?q=80&w=1200&auto=format&fit=crop')"></div>
+          <div class="body"><h4>Күтім: жарқырауын ұзақ сақтау</h4><p class="meta">Үйде қауіпсіз тазалау және сақтау лайфхактары.</p></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Contacts -->
+        <div>
+          <h4>Контакты</h4>
+          <a href="tel:+77273449940">+7 (727) 344 99 40</a>
+          <a href="mailto:info@altyngroup.ru">info@altyngroup.ru</a>
+          <div class="newsletter" style="margin-top:12px">
+            <div>Новостная рассылка</div>
+            <div class="row">
+              <input id="nlEmail" type="email" placeholder="Введите e-mail" />
+              <button id="nlBtn" type="button">Подписаться</button>
+            </div>
+            <div id="nlMsg" style="font-size:12px; color:#9fb0c7; margin-top:6px"></div>
+          </div>
+          <div style="margin-top:12px"><a href="#">Политика конфиденциальности и оферта</a></div>
+          <div style="margin-top:12px">
+            <div style="margin-bottom:6px">Принимаем к оплате</div>
+            <div class="pay-logos">
+              <span class="pay">VISA</span><span class="pay">Mastercard</span><span class="pay">Kaspi</span>
+              <span class="pay">Halyk</span><span class="pay">Apple&nbsp;Pay</span><span class="pay">Google&nbsp;Pay</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Catalog -->
+        <div>
+          <h4>Каталог</h4>
+          <a href="#">Ювелирные украшения</a>
+          <a href="#">Украшения с бриллиантами</a>
+          <a href="#">Свадьба</a>
+          <a href="#">Для детей</a>
+          <a href="#">Для мужчин</a>
+          <a href="#">Слитки/монеты</a>
+          <a href="#">Часы</a>
+          <a href="#">Подарочные сертификаты</a>
+        </div>
+
+        <!-- Info -->
+        <div>
+          <h4>Информация</h4>
+          <a href="#">О нас</a>
+          <a href="#">Реквизиты</a>
+          <a href="#">Сотрудники</a>
+          <a href="#">Программа лояльности</a>
+          <a href="#">Гарантийное обслуживание</a>
+          <a href="#">Гарантия качества</a>
+          <a href="#">Награды</a>
+          <a href="#">Возврат и обмен</a>
+          <a href="#">Доставка и оплата</a>
+          <a href="#">Производство</a>
+          <a href="#">Контакты</a>
+        </div>
+
+        <!-- Useful -->
+        <div>
+          <h4>Полезная информация</h4>
+          <a href="#">Украшение на заказ</a>
+          <a href="#">Определение размера украшений</a>
+          <a href="#">История драгоценных камней</a>
+          <a href="#">Полезная информация</a>
+        </div>
+      </div>
+
+      <div class="footbar">
+        <div>© 2025 Altyn. Барлық құқықтар қорғалған.</div>
+        <div>Дизайн: алтын акценттері, тұрақты mega-menu.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========== CITY MODAL ========== -->
+  <div class="modal" id="cityModal" aria-hidden="true" role="dialog" aria-label="Городты таңдау">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>Ваш город</strong>
+        <button id="cityClose" type="button" class="btn-ghost">Жабу</button>
+      </div>
+      <div class="modal-body">
+        <div class="search-row">
+          <input id="citySearch" type="text" placeholder="Қаланы іздеу..." />
+          <button id="cityClear" type="button" class="btn-ghost">Тазалау</button>
+        </div>
+        <div class="city-grid" id="cityGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ===== Slider ===== */
+    const slides = [...document.querySelectorAll('.slide')];
+    const dots = [...document.querySelectorAll('.dot')];
+    let idx = 0;
+    function show(i){
+      slides.forEach((s,k)=> s.classList.toggle('active',k===i));
+      dots.forEach((d,k)=> d.classList.toggle('active',k===i));
+      idx=i;
+    }
+    dots.forEach(d=> d.addEventListener('click', ()=> show(+d.dataset.i)));
+    setInterval(()=> show((idx+1)%slides.length), 5000);
+
+    /* ===== Newsletter ===== */
+    const nlBtn = document.getElementById('nlBtn');
+    const nlEmail = document.getElementById('nlEmail');
+    const nlMsg = document.getElementById('nlMsg');
+    nlBtn.addEventListener('click', ()=>{
+      const v = (nlEmail.value||'').trim();
+      nlMsg.textContent = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "Рахмет! Жазылу сәтті." : "Email-ды дұрыс енгізіңіз.";
+    });
+
+    /* ===== City Selector ===== */
+    const cityBtn = document.getElementById('cityBtn');
+    const cityLabel = document.getElementById('cityLabel');
+    const cityModal = document.getElementById('cityModal');
+    const cityClose = document.getElementById('cityClose');
+    const cityGrid  = document.getElementById('cityGrid');
+    const citySearch= document.getElementById('citySearch');
+    const cityClear = document.getElementById('cityClear');
+
+    const kzCities = [
+      "Алматы","Астана","Шымкент","Ақтөбе","Қарағанды","Өскемен","Семей","Павлодар","Қостанай","Қызылорда",
+      "Тараз","Атырау","Ақтау","Петропавл","Көкшетау","Орал","Түркістан","Қонаев","Талдықорған","Екібастұз",
+      "Теміртау","Рудный","Жезқазған","Сатпаев","Балқаш","Құлсары","Қаскелең","Талғар","Қаратау","Жаңаөзен",
+      "Шахтинск","Саран","Абай","Степногорск","Кентау","Лисаковск","Арқалық","Арыс","Жаркент","Шу","Сарыағаш",
+      "Текелі","Есік","Қызылорда-Қазалы","Жетіқара","Зайсан","Үржар","Аягөз","Боралдай","Байсерке","Жаңаарқа",
+      "Ерейментау","Есіл","Атбасар","Щучинск","Державинск","Макинск","Бурабай","Ақсу","Айыртау","Тайынша",
+      "Мамлютка","Бескөл","Форт-Шевченко","Бейнеу","Маңғыстау","Мақат","Индер","Исатай","Мерке","Байзақ",
+      "Мойынқұм","Түлкібас","Созақ","Шардара","Ордабасы","Отырар","Қазығұрт","Алакөл-Үшарал","Сарқан",
+      "Панфилов (Жаркент)","Көкпекті","Катонқарағай","Риддер","Алтай (Зырян)","Күршім","Бесқарағай",
+      "Аксукент","Қарабұлақ","Сайрам","Сарыкемер","Шортанды","Астрахан","Қарқаралы"
+    ];
+    function renderCities(list){
+      cityGrid.innerHTML='';
+      list.forEach(city=>{
+        const b=document.createElement('button');
+        b.className='city-item'; b.type='button'; b.textContent=city;
+        b.addEventListener('click',()=>{ cityLabel.textContent=city; closeCity(); });
+        cityGrid.appendChild(b);
+      });
+    }
+    renderCities(kzCities);
+
+    function openCity(){
+      cityModal.classList.add('active');
+      citySearch.value=''; renderCities(kzCities); citySearch.focus();
+    }
+    function closeCity(){
+      cityModal.classList.remove('active');
+      cityBtn.focus();
+    }
+    cityBtn.addEventListener('click', openCity);
+    cityClose.addEventListener('click', closeCity);
+    cityModal.addEventListener('click', (e)=>{ if(e.target===cityModal) closeCity(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && cityModal.classList.contains('active')) closeCity(); });
+
+    citySearch.addEventListener('input', ()=>{
+      const q = citySearch.value.trim().toLowerCase();
+      renderCities(kzCities.filter(c=> c.toLowerCase().includes(q)));
+    });
+    cityClear.addEventListener('click', ()=>{
+      citySearch.value=''; renderCities(kzCities); citySearch.focus();
+    });
+
+    /* ===== A11y: sync aria-expanded for mega buttons ===== */
+    document.querySelectorAll('.nav > li > button').forEach(btn=>{
+      const mega = btn.parentElement.querySelector('.mega');
+      btn.addEventListener('focus', ()=> btn.setAttribute('aria-expanded','true'));
+      btn.addEventListener('blur',  ()=> btn.setAttribute('aria-expanded','false'));
+      if(mega){
+        mega.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ btn.focus(); btn.setAttribute('aria-expanded','false'); }});
+      }
+    });
+  </script>
+</body>
+</html>
